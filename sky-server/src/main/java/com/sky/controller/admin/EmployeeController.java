@@ -102,4 +102,16 @@ public class EmployeeController {
         return Result.success(pageResult);
     }
 
+    /**
+     * 员工启用禁用
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    @ApiOperation("员工启用禁用")
+    public Result startOrStop(@PathVariable Integer status, Long id) {
+        log.info("员工启用禁用，参数为：{}, {}", status, id);
+        employeeService.startOrStop(status, id);
+        return Result.success();
+    }
+
 }
