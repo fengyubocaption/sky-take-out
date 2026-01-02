@@ -84,7 +84,7 @@ public class EmployeeController {
      */
     @PostMapping
     @ApiOperation("新增员工")
-    public Result save(@RequestBody EmployeeDTO employeeDTO) {
+    public Result<String> save(@RequestBody EmployeeDTO employeeDTO) {
         log.info("新增员工：{}", employeeDTO);
         employeeService.save(employeeDTO);
         return Result.success();
@@ -109,7 +109,7 @@ public class EmployeeController {
      */
     @PostMapping("/status/{status}")
     @ApiOperation("员工启用禁用")
-    public Result startOrStop(@PathVariable Integer status, Long id) {
+    public Result<String> startOrStop(@PathVariable Integer status, Long id) {
         log.info("员工启用禁用，参数为：{}, {}", status, id);
         employeeService.startOrStop(status, id);
         return Result.success();
@@ -134,7 +134,7 @@ public class EmployeeController {
      */
     @PutMapping
     @ApiOperation("编辑员工信息")
-    public Result update(@RequestBody EmployeeDTO employeeDTO) {
+    public Result<String> update(@RequestBody EmployeeDTO employeeDTO) {
         employeeService.update(employeeDTO);
         return Result.success();
     }
@@ -146,7 +146,7 @@ public class EmployeeController {
      */
     @PutMapping("/editPassword")
     @ApiOperation("修改密码")
-    public Result editPassword(@RequestBody PasswordEditDTO  passwordEditDTO) {
+    public Result<String> editPassword(@RequestBody PasswordEditDTO  passwordEditDTO) {
         employeeService.editPassword(passwordEditDTO);
         return Result.success();
     }
