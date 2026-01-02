@@ -9,14 +9,15 @@ import com.sky.context.BaseContext;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
+import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
 import com.sky.exception.AccountLockedException;
 import com.sky.exception.AccountNotFoundException;
+import com.sky.exception.PasswordEditFailedException;
 import com.sky.exception.PasswordErrorException;
 import com.sky.mapper.EmployeeMapper;
 import com.sky.result.PageResult;
 import com.sky.service.EmployeeService;
-import lombok.val;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -147,6 +148,31 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         employee.setUpdateUser(BaseContext.getCurrentId());
         employee.setUpdateTime(LocalDateTime.now());
+
+        employeeMapper.update(employee);
+    }
+
+    /**
+     * 修改密码
+     * @param passwordEditDTO
+     */
+    public void editPassword(PasswordEditDTO passwordEditDTO) {
+        passwordEditDTO.setEmpId(BaseContext.getCurrentId());
+        Employee oldEmployee = employeeMapper.getById(passwordEditDTO.getEmpId());
+        //用户输入的旧的密码（经过md5加密）
+        String oldPasswordByUser = DigestUtils.md5DigestAsHex(passwordEditDTO.getOldPassword().getBytes());
+
+        Employee employee = new Employee();
+        employee.setId(BaseContext.getCurrentId());
+
+        if(oldPasswordByUser.equals(oldEmployee.getPassword())) {
+            String newPassword = DigestUtils.md5DigestAsHex(passwordEditDTO.getNewPassword().getBytes());
+            employee.setPassword(newPassword);
+            employee.setUpdateUser(BaseContext.getCurrentId());
+            employee.setUpdateTime(LocalDateTime.now());
+        }else{
+            throw new PasswordEditFailedException(MessageConstant.PASSWORD_ERROR);
+        }
 
         employeeMapper.update(employee);
     }
